@@ -1,0 +1,434 @@
+<% 
+  # === ДАННЫЕ (все цифры из ТЗ) ===
+  data = {
+    months: {
+      "Июнь" => { warm: 92, hot: 9 },
+      "Июль" => { warm: 127, hot: 14 },
+      "Август" => { warm: 176, hot: 18 }
+    },
+    funnel: {
+      warm: { dialog: 64, order: 18, paid: 7 },
+      hot:  { dialog: 82, order: 61, paid: 43 }
+    },
+    team: {
+      managers_total: 12,
+      managers_per_shift: 9.2,
+      calls_per_day: 96,
+      messages_per_day: 118,
+      phone_minutes: 128,
+      activity_hours: 6.2
+    },
+    processing: {
+      median_first_touch: "8 ч 40 мин",
+      answer_15min: 6,
+      answer_3h: 34
+    },
+    load: {
+      evening_percent: 64,
+      work_days: 7,
+      peak_days: 2
+    },
+    assumptions: {
+      needed_hours_per_day: 48,
+      useful_hours_per_manager: 7
+    }
+  }
+%>
+
+<div class="min-h-screen bg-slate-50 text-slate-800">
+  <div class="max-w-5xl mx-auto px-4 py-8">
+
+    <!-- Шапка -->
+    <header class="mb-8">
+      <h1 class="text-2xl md:text-3xl font-bold text-slate-900">NovaSkill · Решение по отделу продаж</h1>
+      <p class="text-slate-500 mt-1">Интерактивный отчёт для коммерческого директора</p>
+    </header>
+
+    <!-- Главный вывод (пока заглушка) -->
+    <div class="bg-blue-600 text-white rounded-xl p-5 mb-8">
+      <div class="text-sm uppercase tracking-wide opacity-80 mb-1">Рекомендация</div>
+      <div class="text-xl font-semibold" id="main-recommendation">
+        Переходить на собственную команду
+      </div>
+      <p class="mt-2 text-blue-100 text-sm" id="main-reason">
+        Поток растёт, вечерняя нагрузка высокая, скорость ответа низкая. Аутсорс плохо масштабируется.
+      </p>
+    </div>
+
+    <!-- Переключатель периода -->
+    <div class="mb-6">
+      <div class="text-sm font-medium text-slate-500 mb-2">Период</div>
+      <div class="inline-flex rounded-lg border border-slate-200 bg-white p-1">
+        <button data-month="Июнь" class="period-btn px-4 py-1.5 text-sm rounded-md hover:bg-slate-100">Июнь</button>
+        <button data-month="Июль" class="period-btn px-4 py-1.5 text-sm rounded-md hover:bg-slate-100">Июль</button>
+        <button data-month="Август" class="period-btn px-4 py-1.5 text-sm rounded-md bg-slate-800 text-white">Август</button>
+      </div>
+    </div>
+
+    <!-- Ключевые метрики -->
+    <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
+      <div class="bg-white rounded-xl p-4 border border-slate-200">
+        <div class="text-sm text-slate-500">Тёплые контакты / день</div>
+        <div class="text-2xl font-bold mt-1" id="metric-warm">176</div>
+      </div>
+      <div class="bg-white rounded-xl p-4 border border-slate-200">
+        <div class="text-sm text-slate-500">Горячие заявки / день</div>
+        <div class="text-2xl font-bold mt-1" id="metric-hot">18</div>
+      </div>
+      <div class="bg-white rounded-xl p-4 border border-slate-200">
+        <div class="text-sm text-slate-500">Конверсия тёплый → горячий</div>
+        <div class="text-2xl font-bold mt-1" id="metric-conversion">10.2%</div>
+      </div>
+      <div class="bg-white rounded-xl p-4 border border-slate-200">
+        <div class="text-sm text-slate-500">Медиана первого касания</div>
+        <div class="text-2xl font-bold mt-1">8 ч 40 мин</div>
+      </div>
+    </div>
+
+        <!-- Когда приходит нагрузка -->
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-8">
+      <div class="bg-white rounded-xl p-5 border border-slate-200 text-center">
+        <div class="text-3xl font-bold text-blue-600">64%</div>
+        <div class="text-sm text-slate-500 mt-1">контактов приходят<br>с 18:30 до 22:30</div>
+      </div>
+      <div class="bg-white rounded-xl p-5 border border-slate-200 text-center">
+        <div class="text-3xl font-bold text-blue-600">7 дней</div>
+        <div class="text-sm text-slate-500 mt-1">отдел обрабатывает<br>заявки каждую неделю</div>
+      </div>
+      <div class="bg-white rounded-xl p-5 border border-slate-200 text-center">
+        <div class="text-3xl font-bold text-blue-600">2 дня</div>
+        <div class="text-sm text-slate-500 mt-1">обычно длится<br>пиковая нагрузка запуска</div>
+      </div>
+    </div>
+
+    <!-- Текущая аутсорсинговая команда -->
+    <div class="bg-white rounded-xl p-6 border border-slate-200 mb-8">
+      <h2 class="font-semibold mb-4">Текущая аутсорсинговая команда</h2>
+      <div class="grid grid-cols-2 md:grid-cols-3 gap-4 text-sm">
+        <div>
+          <div class="text-slate-500">Менеджеров в штате</div>
+          <div class="text-lg font-semibold">12</div>
+        </div>
+        <div>
+          <div class="text-slate-500">В среднем в смене</div>
+          <div class="text-lg font-semibold">9,2</div>
+        </div>
+        <div>
+          <div class="text-slate-500">Звонков на менеджера в день</div>
+          <div class="text-lg font-semibold">96</div>
+        </div>
+        <div>
+          <div class="text-slate-500">Сообщений на менеджера в день</div>
+          <div class="text-lg font-semibold">118</div>
+        </div>
+        <div>
+          <div class="text-slate-500">Телефон (включая гудки)</div>
+          <div class="text-lg font-semibold">128 мин</div>
+        </div>
+        <div>
+          <div class="text-slate-500">Зафиксированная активность</div>
+          <div class="text-lg font-semibold">6,2 часа</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Воронка -->
+    <div class="bg-white rounded-xl p-6 border border-slate-200 mb-8">
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between mb-5 gap-3">
+        <h2 class="font-semibold">Воронка</h2>
+        <div class="inline-flex rounded-lg border border-slate-200 bg-slate-50 p-1">
+          <button data-funnel="warm" class="funnel-btn px-3 py-1.5 text-sm rounded-md bg-slate-800 text-white">Тёплые контакты</button>
+          <button data-funnel="hot" class="funnel-btn px-3 py-1.5 text-sm rounded-md hover:bg-slate-200">Горячие заявки</button>
+        </div>
+      </div>
+
+      <div class="space-y-3">
+        <div class="flex items-center justify-between">
+          <span class="text-sm text-slate-600">Начали диалог</span>
+          <span class="font-semibold" id="funnel-dialog">64%</span>
+        </div>
+        <div class="w-full bg-slate-100 rounded-full h-2.5">
+          <div id="bar-dialog" class="bg-blue-500 h-2.5 rounded-full" style="width: 64%"></div>
+        </div>
+
+        <div class="flex items-center justify-between">
+          <span class="text-sm text-slate-600">Оформили заказ или внесли деньги</span>
+          <span class="font-semibold" id="funnel-order">18%</span>
+        </div>
+        <div class="w-full bg-slate-100 rounded-full h-2.5">
+          <div id="bar-order" class="bg-blue-500 h-2.5 rounded-full" style="width: 18%"></div>
+        </div>
+
+        <div class="flex items-center justify-between">
+          <span class="text-sm text-slate-600">Полностью оплатили за 14 дней</span>
+          <span class="font-semibold" id="funnel-paid">7%</span>
+        </div>
+        <div class="w-full bg-slate-100 rounded-full h-2.5">
+          <div id="bar-paid" class="bg-blue-500 h-2.5 rounded-full" style="width: 7%"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Скорость обработки -->
+    <div class="bg-white rounded-xl p-6 border border-slate-200 mb-8">
+      <h2 class="font-semibold mb-4">Скорость обработки</h2>
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-4">
+        <div class="bg-slate-50 rounded-lg p-4">
+          <div class="text-2xl font-bold text-slate-900">8 ч 40 мин</div>
+          <div class="text-xs text-slate-500 mt-1">медиана первого касания</div>
+        </div>
+        <div class="bg-slate-50 rounded-lg p-4">
+          <div class="text-2xl font-bold text-rose-600">6%</div>
+          <div class="text-xs text-slate-500 mt-1">получают ответ за 15 минут</div>
+        </div>
+        <div class="bg-slate-50 rounded-lg p-4">
+          <div class="text-2xl font-bold text-slate-900">34%</div>
+          <div class="text-xs text-slate-500 mt-1">получают ответ за 3 рабочих часа</div>
+        </div>
+      </div>
+      <p class="text-sm text-slate-600">
+        На <strong>65%</strong> входящих сообщений сначала отвечает только автоматика; человек подключается позже или не подключается.
+      </p>
+    </div>
+
+    <!-- Калькулятор собственного штата -->
+    <div class="bg-white rounded-xl p-6 border border-slate-200 mb-8">
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-5">
+        <div>
+          <h2 class="font-semibold">Расчёт собственного штата</h2>
+          <p class="text-xs text-slate-500 mt-0.5">Поток требует 48 полезных часов в день · Норма: 7 ч на менеджера</p>
+        </div>
+        <span id="status-badge" class="inline-block px-3 py-1 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-800 self-start">
+          Баланс
+        </span>
+      </div>
+
+      <!-- Слайдер менеджеров в смене -->
+      <div class="mb-6">
+        <div class="flex items-center justify-between mb-2">
+          <label for="managers-range" class="text-sm font-medium text-slate-700">Менеджеров в смене</label>
+          <span class="text-2xl font-bold text-blue-600" id="managers-val">7</span>
+        </div>
+        <input id="managers-range" type="range" min="4" max="12" value="7" class="w-full h-2 bg-slate-200 rounded-lg appearance-none cursor-pointer">
+        <div class="flex justify-between text-xs text-slate-400 mt-1">
+          <span>4</span>
+          <span>7 (расчётная потребность)</span>
+          <span>12</span>
+        </div>
+      </div>
+
+      <!-- Пересчитываемые показатели -->
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-4 border-t border-slate-100">
+        <div>
+          <div class="text-xs text-slate-500">Нагрузка на 1 человека</div>
+          <div class="text-xl font-bold mt-1"><span id="calc-load">6.9</span> ч / день</div>
+        </div>
+        <div>
+          <div class="text-xs text-slate-500">Базовый штат (график 5/2)</div>
+          <div class="text-xl font-bold mt-1"><span id="calc-base">10</span> чел.</div>
+        </div>
+        <div>
+          <div class="text-xs text-slate-500">Штат с резервом (отпуска, пики)</div>
+          <div class="text-xl font-bold mt-1"><span id="calc-reserve">13</span> чел.</div>
+        </div>
+      </div>
+
+      <!-- Кнопка итоговой рекомендации -->
+      <div class="mt-6 pt-5 border-t border-slate-100 flex justify-end">
+        <button type="button" id="btn-show-rec" class="w-full sm:w-auto px-5 py-2.5 bg-blue-600 hover:bg-blue-700 text-white text-sm font-medium rounded-lg">
+          Показать рекомендацию
+        </button>
+      </div>
+    </div>
+
+    <!-- Модальное окно с итоговой рекомендацией -->
+    <div id="rec-modal" class="fixed inset-0 z-50 hidden bg-slate-900/50 flex items-center justify-center p-4">
+      <div class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-xl">
+        <div class="flex items-center justify-between mb-3">
+          <span class="text-xs font-bold uppercase tracking-wider text-blue-600">Управленческое решение</span>
+          <button type="button" id="btn-close-rec" class="text-slate-400 hover:text-slate-700 text-2xl leading-none">&times;</button>
+        </div>
+        
+        <h3 class="text-lg font-bold text-slate-900 mb-3">Переходить на собственный отдел по гибридной модели</h3>
+        
+        <!-- Динамическая оценка выбранного в слайдере сценария -->
+        <div id="modal-scenario-box" class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 mb-4 text-sm">
+          <div class="font-semibold text-slate-900 mb-1" id="modal-scenario-title">
+            Выбранный сценарий: 7 чел. в смене (Баланс)
+          </div>
+          <p class="text-slate-600" id="modal-scenario-text">
+            Нагрузка составит 6.9 ч/день на менеджера - это укладывается в норму 7 ч. Потребуется 10 чел. в штате (5/2) и 13 чел. с резервом.
+          </p>
+        </div>
+
+        <div class="space-y-2.5 text-sm text-slate-600">
+          <p><strong>Почему стоит переходить:</strong> Поток вырос почти в 2 раза (с 92 до 176 лидов/день), а 64% заявок приходят вечером (18:30-22:30). Аутсорс отвечает через 8 ч 40 мин, из-за чего теряются горячие заявки с конверсией в оплату 43%.</p>
+          <p><strong>Каким способом:</strong> Вывести в инхаус обработку горячих заявок со сдвинутым графиком на вечер (14:00–23:00), оставив аутсорс только на первичный разбор тёплой базы в пиковые дни вебинаров (до 690 контактов).</p>
+        </div>
+
+        <div class="mt-5 flex justify-end">
+          <button type="button" id="btn-ok-rec" class="px-4 py-2 bg-slate-800 text-white text-sm rounded-lg">Закрыть</button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+
+  // Данные
+  const monthsData = {
+    "Июнь":   { warm: 92,  hot: 9  },
+    "Июль":   { warm: 127, hot: 14 },
+    "Август": { warm: 176, hot: 18 }
+  };
+
+  // Элементы
+  const periodButtons = document.querySelectorAll('.period-btn');
+  const metricWarm = document.getElementById('metric-warm');
+  const metricHot = document.getElementById('metric-hot');
+  const metricConversion = document.getElementById('metric-conversion');
+
+  // Функция обновления
+  function updatePeriod(month) {
+    const data = monthsData[month];
+    if (!data) return;
+
+    metricWarm.textContent = data.warm;
+    metricHot.textContent = data.hot;
+
+    const conversion = ((data.hot / data.warm) * 100).toFixed(1);
+    metricConversion.textContent = conversion + '%';
+
+    // Подсветка активной кнопки
+    periodButtons.forEach(btn => {
+      if (btn.dataset.month === month) {
+        btn.classList.add('bg-slate-800', 'text-white');
+        btn.classList.remove('hover:bg-slate-100');
+      } else {
+        btn.classList.remove('bg-slate-800', 'text-white');
+        btn.classList.add('hover:bg-slate-100');
+      }
+    });
+  }
+
+  // Обработчики кликов
+  periodButtons.forEach(btn => {
+    btn.addEventListener('click', () => {
+      updatePeriod(btn.dataset.month);
+    });
+  });
+
+  // Изначально показываем Август
+  updatePeriod('Август');
+
+  // === Воронка ===
+  const funnelData = {
+    warm: { dialog: 64, order: 18, paid: 7 },
+    hot:  { dialog: 82, order: 61, paid: 43 }
+  };
+
+  const funnelButtons = document.querySelectorAll('.funnel-btn');
+  const funnelDialog = document.getElementById('funnel-dialog');
+  const funnelOrder  = document.getElementById('funnel-order');
+  const funnelPaid   = document.getElementById('funnel-paid');
+  const barDialog    = document.getElementById('bar-dialog');
+  const barOrder     = document.getElementById('bar-order');
+  const barPaid      = document.getElementById('bar-paid');
+
+  function updateFunnel(type) {
+    const data = funnelData[type];
+    if (!data) return;
+
+    funnelDialog.textContent = data.dialog + '%';
+    funnelOrder.textContent  = data.order + '%';
+    funnelPaid.textContent   = data.paid + '%';
+
+    barDialog.style.width = data.dialog + '%';
+    barOrder.style.width  = data.order + '%';
+    barPaid.style.width   = data.paid + '%';
+
+    // Подсветка кнопок
+    funnelButtons.forEach(btn => {
+      if (btn.dataset.funnel === type) {
+        btn.classList.add('bg-slate-800', 'text-white');
+        btn.classList.remove('hover:bg-slate-200');
+      } else {
+        btn.classList.remove('bg-slate-800', 'text-white');
+        btn.classList.add('hover:bg-slate-200');
+      }
+    });
+  }
+
+  funnelButtons.forEach(btn => {
+    btn.addEventListener('click', () => {
+      updateFunnel(btn.dataset.funnel);
+    });
+  });
+
+  // Изначально показываем тёплые
+  updateFunnel('warm');
+
+  // === Калькулятор штата + синхронизация с рекомендацией ===
+  const rangeInput = document.getElementById('managers-range');
+  const managersVal = document.getElementById('managers-val');
+  const calcLoad = document.getElementById('calc-load');
+  const calcBase = document.getElementById('calc-base');
+  const calcReserve = document.getElementById('calc-reserve');
+  const statusBadge = document.getElementById('status-badge');
+
+  const modalScenarioBox = document.getElementById('modal-scenario-box');
+  const modalScenarioTitle = document.getElementById('modal-scenario-title');
+  const modalScenarioText = document.getElementById('modal-scenario-text');
+
+  function updateCalculator(count) {
+    managersVal.textContent = count;
+    const load = 48 / count;
+    const loadStr = load.toFixed(1);
+    calcLoad.textContent = loadStr;
+
+    const base = Math.ceil((count * 7) / 5);
+    const reserve = Math.ceil(base * 1.25);
+    calcBase.textContent = base;
+    calcReserve.textContent = reserve;
+
+    statusBadge.className = 'inline-block px-3 py-1 rounded-full text-xs font-semibold self-start';
+    modalScenarioBox.className = 'p-3.5 rounded-xl border mb-4 text-sm';
+
+    if (load > 7) {
+      statusBadge.textContent = 'Дефицит';
+      statusBadge.classList.add('bg-rose-100', 'text-rose-800');
+      
+      modalScenarioBox.classList.add('bg-rose-50', 'border-rose-200');
+      modalScenarioTitle.textContent = `Сценарий: ${count} чел. в смене — Дефицит мощности`;
+      modalScenarioText.textContent = `Нагрузка вырастет до ${loadStr} ч/день (переработка +${(load - 7).toFixed(1)} ч сверх нормы). Команда снова начнёт задерживать ответы вечером. Рекомендуем увеличить смену минимум до 7 человек (штат 10–13 чел.).`;
+    } else if (count <= 8) {
+      statusBadge.textContent = 'Баланс';
+      statusBadge.classList.add('bg-emerald-100', 'text-emerald-800');
+
+      modalScenarioBox.classList.add('bg-emerald-50', 'border-emerald-200');
+      modalScenarioTitle.textContent = `Сценарий: ${count} чел. в смене — Оптимальный баланс`;
+      modalScenarioText.textContent = `Нагрузка составит ${loadStr} ч/день на менеджера — это укладывается в норму 7 часов. Базовый штат при графике 5/2 составит ${base} чел., а с резервом под отпуска и пики вебинаров — ${reserve} чел.`;
+    } else {
+      statusBadge.textContent = 'Резерв';
+      statusBadge.classList.add('bg-blue-100', 'text-blue-800');
+
+      modalScenarioBox.classList.add('bg-blue-50', 'border-blue-200');
+      modalScenarioTitle.textContent = `Сценарий: ${count} чел. в смене — Резерв под пики`;
+      modalScenarioText.textContent = `Нагрузка снизится до ${loadStr} ч/день на менеджера. Такой состав (${base} чел. в базе / ${reserve} с резервом) гарантирует ответ за 15 минут даже в дни живых запусков (до 690 контактов), но в обычные дни часть ресурсов будет простаивать.`;
+    }
+  }
+
+  rangeInput.addEventListener('input', (e) => updateCalculator(Number(e.target.value)));
+  updateCalculator(7);
+
+  // === Модальное окно ===
+  const recModal = document.getElementById('rec-modal');
+  document.getElementById('btn-show-rec').addEventListener('click', () => recModal.classList.remove('hidden'));
+  document.getElementById('btn-close-rec').addEventListener('click', () => recModal.classList.add('hidden'));
+  document.getElementById('btn-ok-rec').addEventListener('click', () => recModal.classList.add('hidden'));
+  recModal.addEventListener('click', (e) => {
+    if (e.target === recModal) recModal.classList.add('hidden');
+  });
+</script>
